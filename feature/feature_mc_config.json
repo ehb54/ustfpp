@@ -1,5 +1,5 @@
 {
-  "data_file": "../preprocess/results/filtered/transformed/2dsa-dataset-filtered.csv",
+  "data_file": "./results/filtered/2dsa_filtered.csv",
   "n_iterations": 150,
   "test_size": 0.4,
   "output_dir": "results/monte_carlo",

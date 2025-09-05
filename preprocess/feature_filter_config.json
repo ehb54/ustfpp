@@ -1,11 +1,11 @@
 {
     "input_files": {
-        "source_directory": "./results",
+        "source_directory": "./results/formatted",
         "file_patterns": ["2dsa-dataset.csv"],
         "file_type": "csv"
     },
     "output_files": {
-        "directory": "./results/filtered/",
+        "directory": "../feature/results/filtered/",
         "models": {
             "lasso": {
                 "filename": "2dsa-dataset-filtered-lasso.csv",
