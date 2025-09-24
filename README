@@ -1,11 +1,11 @@
-# **UltraScan TensorFlow Job Performance Prediction (USTFPP)**
+# UltraScan TensorFlow Job Performance Prediction (USTFPP)
 
 **A machine learning-based approach to predict UltraScan job performance using TensorFlow.**  
 This repository provides tools for preprocessing data, training models, and evaluating predictions to optimize UltraScan's job scheduling.
 
 ---
 
-## **Table of Contents**
+## Table of Contents
 1. [Features](#features)
 2. [Installation](#installation)
 3. [Environment Setup](#environment-setup)
@@ -16,16 +16,16 @@ This repository provides tools for preprocessing data, training models, and eval
 
 ---
 
-## **Features**
-- **Performance Prediction** – Predicts job execution times for UltraScan using TensorFlow.
-- **Hyperparameter Tuning** – Optimizes model architectures for better predictions.
-- **Preprocessing Utilities** – Scripts for data cleaning, transformation, and splitting.
-- **Monte Carlo Feature Analysis** – Identifies important features for prediction.
-- **Configurable Execution** – Supports JSON-based configuration for flexibility.
+## Features
+- **Performance Prediction** - Predicts job execution times for UltraScan using TensorFlow.
+- **Hyperparameter Tuning** - Optimizes model architectures for better predictions.
+- **Preprocessing Utilities** - Scripts for data cleaning, transformation, and splitting.
+- **Monte Carlo Feature Analysis** - Identifies important features for prediction.
+- **Configurable Execution** - Supports JSON-based configuration for flexibility.
 
 ---
 
-## **Installation**
+## Installation
 1. **Clone the Repository**
    ```bash
    git clone https://github.com/ehb54/ustfpp.git
@@ -34,7 +34,7 @@ This repository provides tools for preprocessing data, training models, and eval
 
 ---
 
-## **Environment Setup**
+## Environment Setup
 1. **Create and Activate Virtual Environment**
    ```bash
    # Create virtual environment
@@ -48,42 +48,40 @@ This repository provides tools for preprocessing data, training models, and eval
    ```
 
 2. **Install Dependencies**
-   ```bash
-   # Upgrade pip
-   pip install --upgrade pip
 
-   # Install requirements
+   **Upgrade pip**
+   ```bash
+   pip install --upgrade pip
+   ```
+
+   **Install requirements**
+   ```bash
    pip install -r requirements.txt
    ```
 
 3. **Verify Installation**
    ```bash
-   # Check TensorFlow installation
    python -c "import tensorflow as tf; print(tf.__version__)"
    ```
 
 ---
 
-## **Analysis Workflow**
+## Analysis Workflow
 
 ### 1. Data Formatting
 Format raw data using the format_data.py script:
 ```bash
-python format_data.py
+python preprocess/format_data.py
 ```
 This will process summary_metadata.csv files and create datasets for each experiment type (2DSA, GA, PCSA) in the results directory.
 
 ### 2. Data Preprocessing
 1. **Review Preprocessing Configuration**
-   - See `preprocess/preprocessor_filter.md` for detailed configuration options
-   - Copy and modify the sample config:
-     ```bash
-     cp preprocessor_config.json myconfig.json
-     ```
+   - See `preprocess/preprocess_filter.md` for detailed configuration options
 
 2. **Run Preprocessing**
    ```bash
-   python preprocess/preprocess_filter.py -c myconfig.json
+   python preprocess/preprocess_filter.py -c preprocess/preprocess_filter_config.json
    ```
    This will create filtered datasets in the results/filtered directory.
 
@@ -92,10 +90,10 @@ This will process summary_metadata.csv files and create datasets for each experi
    Create a Monte Carlo configuration file:
    ```json
    {
-       "data_file": "results/filtered/2dsa-dataset.csv",
+       "data_file": "preprocess/results/filtered/2dsa_filtered.csv",
        "n_iterations": 100,
        "output_dir": "results/monte_carlo",
-       "excluded_columns": ["wallTime", "max_rss"]
+       "ignore_features": ["wallTime", "max_rss"]
    }
    ```
 
@@ -110,7 +108,7 @@ This will process summary_metadata.csv files and create datasets for each experi
    ```json
    {
        "experiment_files": {
-           "2DSA": "./results/filtered/2dsa-dataset-filtered-lasso.csv"
+           "2DSA": "./preprocess/results/filtered/2dsa_filtered.csv"
        },
        "architectures": [[64, 32], [128, 64]],
        "scalers": ["standard", "minmax"],
@@ -123,7 +121,7 @@ This will process summary_metadata.csv files and create datasets for each experi
 
 2. **Run Grid Search**
    ```bash
-   python hyperparameter_architecture_analysis.py --config-file grid_config.json
+   python grid_search_worker.py --config-file grid_config.json
    ```
 
 ### 5. Model Evaluation
@@ -133,14 +131,14 @@ python run_model.py --model results/prediction/best_model --data test_data.csv -
 ```
 
 ### 6. Parallel Training with Split Config
-The split_config.py utility allows running training jobs in parallel across multiple GPUs:
+The parallel_grid_search.py utility allows running training jobs in parallel across multiple GPUs:
 
 1. **Create Base Configuration**
    Create a base configuration file with all parameters to test.
 
 2. **Split Configuration**
    ```bash
-   python split_config.py --config-file base_config.json --gpus 0,1 --jobs-per-gpu 2
+   python parallel_grid_search.py --config-file base_config.json --gpus 0,1 --jobs-per-gpu 2
    ```
    This creates:
    - Individual configuration files for each combination
@@ -158,37 +156,42 @@ The split_config.py utility allows running training jobs in parallel across mult
 
 ---
 
-## **Configuration**
-- `preprocessor_config.json`: Controls data preprocessing
+## Configuration
+- `preprocess_filter_config.json`: Controls data preprocessing
 - `monte_carlo_config.json`: Configures feature analysis
 - `grid_config.json`: Defines hyperparameter search space
-- See `preprocess/preprocessor_filter.md` for detailed preprocessing configuration options
+- See `preprocess/preprocess_filter.md` for detailed preprocessing configuration options
 
 ---
 
-## **Repository Structure**
+## Repository Structure
 ```
 ustfpp
 ├── attic/                                    # Archived code and utilities
 ├── feature/                                  # Feature analysis utilities
-│   └── feature_mc_analysis.py               # Monte Carlo feature analysis
+│   ├── feature_mc_analysis.py                # Monte Carlo feature analysis
+│   ├── data_loader.py                        # Data loading utilities
+│   └── monte_carlo_config.json               # Monte Carlo configuration
+├── grid_search/
+│   ├── /configs
+│   ├── grid_search_worker.py                 # Model architecture tuning
+│   └── parallel_grid_search.py               # Parallel training utility
 ├── preprocess/                               # Data preprocessing scripts
 │   ├── format_data.py                        # Initial data formatting
 │   ├── preprocess_filter.py                  # Data preprocessing and filtering
-│   └── preprocessor_filter.md                # Preprocessing configuration guide
+│   ├── preprocess_filter_config.json         # Preprocessing configuration
+│   └── preprocess_filter.md                  # Preprocessing configuration guide
 ├── scripts/                                  # Utility scripts
 ├── visual/                                   # Visualization tools
-├── hyperparameter_architecture_analysis.py   # Model architecture tuning
+│   └── visualization-run-metrics.py          # Feature selection impact visualization
 ├── run_model.py                              # Model evaluation
-├── split_config.py                           # Parallel training utility
-├── config.json.sample                        # Sample configuration file
 ├── requirements.txt                          # Python dependencies
-└── README.md                                 # Project documentation
+└── README                                    # Project documentation
 ```
 
 ---
 
-## **Contributing**
+## Contributing
 Contributions are welcome! To contribute:
 1. **Fork** the repository
 2. **Create** a feature branch (`feature-branch`)
@@ -197,7 +200,5 @@ Contributions are welcome! To contribute:
 
 ---
 
-## **Contact**
+## Contact
 For questions or collaboration, reach out via GitHub Issues.
-
----
