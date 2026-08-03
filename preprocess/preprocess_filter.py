@@ -5,6 +5,7 @@ import sys
 import os
 import logging
 import pandas as pd
+import numpy as np
 import json
 from typing import Dict, Any, Optional, Tuple, List
 
@@ -53,15 +54,28 @@ class DataPreprocessor:
     def _configure_column_selection(self, df: pd.DataFrame, model_name: str = None) -> pd.DataFrame:
         """Apply column selection and transformation based on configuration."""
         if model_name:
-            # Get model-specific column configuration
             model_configs = self.config.get('column_configuration', {}).get('model_columns', {})
-            if model_name in model_configs:
-                model_config = model_configs[model_name]
-                columns_to_keep = model_config.get('keep_columns', [])
-                if columns_to_keep:
-                    self.logger.info(f"Keeping columns for model {model_name}: {columns_to_keep}")
-                    valid_columns = [col for col in columns_to_keep if col in df.columns]
-                    df = df[valid_columns]
+            model_config = model_configs.get(model_name, {})
+
+            # keep_columns (optional)
+            columns_to_keep = model_config.get('keep_columns', [])
+            if columns_to_keep:
+                self.logger.info(f"Keeping columns for model {model_name}: {columns_to_keep}")
+                valid_columns = [col for col in columns_to_keep if col in df.columns]
+                df = df[valid_columns]
+
+            # drop_columns (optional)
+            columns_to_drop = model_config.get('drop_columns', [])
+            if columns_to_drop:
+                self.logger.info(f"Dropping columns for model {model_name}: {columns_to_drop}")
+                df = df.drop(columns=[c for c in columns_to_drop if c in df.columns], errors='ignore')
+
+            # transformations (optional)
+            transforms = model_config.get('transformations', {})
+            rename_map = transforms.get('rename_columns', {}) if transforms else {}
+            if rename_map:
+                df = df.rename(columns=rename_map)
+
             return df
 
         # Original column configuration logic for non-model-specific processing
@@ -104,14 +118,16 @@ class DataPreprocessor:
         numeric_columns = df.select_dtypes(include=['int64', 'float64']).columns
 
         if negative_filter_mode == 'all_columns':
-            self.logger.info(f"Filtering out rows with negative values in ALL numeric columns for {model_name or 'default'}")
+            self.logger.info(
+                f"Filtering out rows with negative values in ALL numeric columns for {model_name or 'default'}")
             keep_mask = ~(df[numeric_columns] < 0).any(axis=1)
             df = df[keep_mask]
         elif negative_filter_mode == 'specific_columns':
             negative_filter_columns = negative_value_config.get('columns', [])
             valid_columns = [col for col in negative_filter_columns if col in numeric_columns]
             if valid_columns:
-                self.logger.info(f"Filtering out rows with negative values in columns: {valid_columns} for {model_name or 'default'}")
+                self.logger.info(
+                    f"Filtering out rows with negative values in columns: {valid_columns} for {model_name or 'default'}")
                 keep_mask = ~df[valid_columns].lt(0).any(axis=1)
                 df = df[keep_mask]
         elif negative_filter_mode == 'replace':
@@ -145,7 +161,8 @@ class DataPreprocessor:
 
         return df
 
-    def process_for_single_model(self, df: pd.DataFrame, model_name: str, output_dir: str) -> Dict[str, Any]:
+    def process_for_single_model(self, df: pd.DataFrame, model_name: str, output_dir: str, filename: str) -> Dict[
+        str, Any]:
         """Process the DataFrame for a single model."""
         self.logger.info(f"Processing data for model: {model_name}")
 
@@ -155,6 +172,16 @@ class DataPreprocessor:
 
         # Apply model-specific column selection
         df = self._configure_column_selection(df, model_name)
+
+        # Drop rows with missing target values
+        target_columns = ['wallTime', 'max_rss']
+        valid_targets = [col for col in target_columns if col in df.columns]
+        if valid_targets:
+            initial_rows = len(df)
+            df = df.dropna(subset=valid_targets)
+            dropped_rows = initial_rows - len(df)
+            if dropped_rows > 0:
+                self.logger.info(f"{filename}: Dropped {dropped_rows} rows with missing target values")
 
         # Apply uniform column handling
         uniform_column_config = self.config.get('uniform_columns', {})
@@ -172,7 +199,7 @@ class DataPreprocessor:
         # Get output configuration
         output_configs = self.config.get('output_files', {}).get('models', {})
         output_config = output_configs.get(model_name, {})
-        output_filename = output_config.get('filename', f'{model_name}_filtered.csv')
+        output_filename = output_config.get('filename', f'{model_name}_cleaned.csv')
         metrics_filename = output_config.get('metrics_file', f'{model_name}_preprocessing_metrics.csv')
 
         # Save the processed DataFrame
@@ -197,7 +224,8 @@ class DataPreprocessor:
 
         return metrics
 
-    def process_file(self, input_file: str, output_dir: str = './results/filtered') -> Tuple[Optional[pd.DataFrame], List[Dict[str, Any]]]:
+    def process_file(self, input_file: str, output_dir: str = './results/cleaned') -> Tuple[
+        Optional[pd.DataFrame], List[Dict[str, Any]]]:
         """Process a single CSV file for its corresponding model."""
         self.logger.info(f"Processing file: {input_file}")
 
@@ -205,11 +233,14 @@ class DataPreprocessor:
             # Read the CSV file
             df = pd.read_csv(input_file)
 
+            # Replace "<unset>" with NaN
+            df = df.replace('<unset>', np.nan)
+
             # Determine model type from filename
             model_name = self._determine_model_from_filename(input_file)
 
             # Process for the single determined model
-            metrics = self.process_for_single_model(df, model_name, output_dir)
+            metrics = self.process_for_single_model(df, model_name, output_dir, os.path.basename(input_file))
 
             return df, [metrics]
         except Exception as e:
@@ -219,7 +250,7 @@ class DataPreprocessor:
                 'error': str(e)
             }]
 
-    def batch_process(self, input_files: List[str], output_dir: str = './results/filtered') -> List[Dict[str, Any]]:
+    def batch_process(self, input_files: List[str], output_dir: str = './results/cleaned') -> List[Dict[str, Any]]:
         """Process multiple CSV files."""
         all_metrics = []
 
@@ -265,7 +296,7 @@ class DataPreprocessor:
         parser.add_argument(
             '-o', '--output',
             default=None,
-            help='Output directory for filtered files (overrides config if provided)'
+            help='Output directory for cleaned files (overrides config if provided)'
         )
 
         parser.add_argument(
@@ -334,7 +365,7 @@ class DataPreprocessor:
             logger.error("No valid input files found in config or command line.")
             sys.exit(1)
 
-        output_dir = args.output or config.get('output_files', {}).get('directory', './results/filtered')
+        output_dir = args.output or config.get('output_files', {}).get('directory', './results/cleaned')
 
         if args.dry_run:
             logger.info("Dry run mode: Validating configuration and input files")
