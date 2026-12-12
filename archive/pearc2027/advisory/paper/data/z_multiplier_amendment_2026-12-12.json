@@ -1,0 +1,371 @@
+{
+  "version": 2,
+  "table_content_sha256": "87ecbe2bae05ec49d9abf450d9f381d0dfdd4f596829fbbbabf310e923de512c",
+  "upper_edges": [
+    1.0,
+    2.0,
+    3.0
+  ],
+  "artifacts": {
+    "7370b5822331fd7b41e4dcc02ead93328c4d04d0fca4c3490da66008cc13578b": {
+      "bands": [
+        {
+          "duration_cells": {
+            "le_60s": {
+              "jobs": 2917,
+              "informative": 0,
+              "original_shortfalls": 0,
+              "incumbent_shortfalls": 0
+            },
+            "1_to_10_min": {
+              "jobs": 337,
+              "informative": 337,
+              "original_shortfalls": 3,
+              "incumbent_shortfalls": 0
+            },
+            "10_to_60_min": {
+              "jobs": 0,
+              "informative": 0,
+              "original_shortfalls": 0,
+              "incumbent_shortfalls": 0
+            },
+            "1_to_5_h": {
+              "jobs": 0,
+              "informative": 0,
+              "original_shortfalls": 0,
+              "incumbent_shortfalls": 0
+            },
+            "over_5_h": {
+              "jobs": 0,
+              "informative": 0,
+              "original_shortfalls": 0,
+              "incumbent_shortfalls": 0
+            }
+          },
+          "local_k": null,
+          "reason": "insufficient_duration_support",
+          "effective_k": null
+        },
+        {
+          "duration_cells": {
+            "le_60s": {
+              "jobs": 4838,
+              "informative": 0,
+              "original_shortfalls": 0,
+              "incumbent_shortfalls": 0
+            },
+            "1_to_10_min": {
+              "jobs": 1728,
+              "informative": 698,
+              "original_shortfalls": 2,
+              "incumbent_shortfalls": 0
+            },
+            "10_to_60_min": {
+              "jobs": 295,
+              "informative": 290,
+              "original_shortfalls": 31,
+              "incumbent_shortfalls": 0
+            },
+            "1_to_5_h": {
+              "jobs": 17,
+              "informative": 17,
+              "original_shortfalls": 11,
+              "incumbent_shortfalls": 0
+            },
+            "over_5_h": {
+              "jobs": 0,
+              "informative": 0,
+              "original_shortfalls": 0,
+              "incumbent_shortfalls": 0
+            }
+          },
+          "local_k": null,
+          "reason": "insufficient_duration_support",
+          "effective_k": null
+        },
+        {
+          "duration_cells": {
+            "le_60s": {
+              "jobs": 413,
+              "informative": 0,
+              "original_shortfalls": 0,
+              "incumbent_shortfalls": 0
+            },
+            "1_to_10_min": {
+              "jobs": 1408,
+              "informative": 320,
+              "original_shortfalls": 0,
+              "incumbent_shortfalls": 0
+            },
+            "10_to_60_min": {
+              "jobs": 1216,
+              "informative": 791,
+              "original_shortfalls": 0,
+              "incumbent_shortfalls": 0
+            },
+            "1_to_5_h": {
+              "jobs": 134,
+              "informative": 98,
+              "original_shortfalls": 0,
+              "incumbent_shortfalls": 0
+            },
+            "over_5_h": {
+              "jobs": 45,
+              "informative": 42,
+              "original_shortfalls": 13,
+              "incumbent_shortfalls": 4
+            }
+          },
+          "local_k": null,
+          "reason": "insufficient_duration_support",
+          "effective_k": null
+        }
+      ],
+      "family": "2DSA",
+      "train_end": 1774137600.0,
+      "origin": 1790035200.0,
+      "calibration_jobs": 19227,
+      "reference_sha256": "5ed19507bb79c4ec46bfa79a7eb2999f61a746756de7ef1851430a0ea1547a1f"
+    },
+    "74a0b1a77b11654869785a137648c2ddf0ebf0241709f4110f5981ad65689563": {
+      "bands": [
+        {
+          "duration_cells": {
+            "le_60s": {
+              "jobs": 7,
+              "informative": 0,
+              "original_shortfalls": 0,
+              "incumbent_shortfalls": 0
+            },
+            "1_to_10_min": {
+              "jobs": 82,
+              "informative": 2,
+              "original_shortfalls": 0,
+              "incumbent_shortfalls": 0
+            },
+            "10_to_60_min": {
+              "jobs": 103,
+              "informative": 26,
+              "original_shortfalls": 0,
+              "incumbent_shortfalls": 0
+            },
+            "1_to_5_h": {
+              "jobs": 23,
+              "informative": 17,
+              "original_shortfalls": 0,
+              "incumbent_shortfalls": 0
+            },
+            "over_5_h": {
+              "jobs": 1,
+              "informative": 1,
+              "original_shortfalls": 0,
+              "incumbent_shortfalls": 0
+            }
+          },
+          "local_k": null,
+          "reason": "insufficient_duration_support",
+          "effective_k": null
+        },
+        {
+          "duration_cells": {
+            "le_60s": {
+              "jobs": 45,
+              "informative": 0,
+              "original_shortfalls": 0,
+              "incumbent_shortfalls": 0
+            },
+            "1_to_10_min": {
+              "jobs": 127,
+              "informative": 7,
+              "original_shortfalls": 0,
+              "incumbent_shortfalls": 0
+            },
+            "10_to_60_min": {
+              "jobs": 115,
+              "informative": 23,
+              "original_shortfalls": 0,
+              "incumbent_shortfalls": 0
+            },
+            "1_to_5_h": {
+              "jobs": 26,
+              "informative": 13,
+              "original_shortfalls": 0,
+              "incumbent_shortfalls": 0
+            },
+            "over_5_h": {
+              "jobs": 8,
+              "informative": 3,
+              "original_shortfalls": 1,
+              "incumbent_shortfalls": 1
+            }
+          },
+          "local_k": null,
+          "reason": "insufficient_duration_support",
+          "effective_k": null
+        },
+        {
+          "duration_cells": {
+            "le_60s": {
+              "jobs": 2,
+              "informative": 0,
+              "original_shortfalls": 0,
+              "incumbent_shortfalls": 0
+            },
+            "1_to_10_min": {
+              "jobs": 11,
+              "informative": 0,
+              "original_shortfalls": 0,
+              "incumbent_shortfalls": 0
+            },
+            "10_to_60_min": {
+              "jobs": 56,
+              "informative": 1,
+              "original_shortfalls": 0,
+              "incumbent_shortfalls": 0
+            },
+            "1_to_5_h": {
+              "jobs": 153,
+              "informative": 9,
+              "original_shortfalls": 1,
+              "incumbent_shortfalls": 0
+            },
+            "over_5_h": {
+              "jobs": 31,
+              "informative": 16,
+              "original_shortfalls": 1,
+              "incumbent_shortfalls": 0
+            }
+          },
+          "local_k": null,
+          "reason": "insufficient_duration_support",
+          "effective_k": null
+        }
+      ],
+      "family": "GA",
+      "train_end": 1774137600.0,
+      "origin": 1790035200.0,
+      "calibration_jobs": 872,
+      "reference_sha256": "373e9b2c53b37e9d031898f729e542ea0eaacb006074b0ad5f266ce10aff237d"
+    },
+    "50364214e10bd5384675b9f6f86a65976b0eb6f1c1bc54e3432b3545c0e70693": {
+      "bands": [
+        {
+          "duration_cells": {
+            "le_60s": {
+              "jobs": 0,
+              "informative": 0,
+              "original_shortfalls": 0,
+              "incumbent_shortfalls": 0
+            },
+            "1_to_10_min": {
+              "jobs": 0,
+              "informative": 0,
+              "original_shortfalls": 0,
+              "incumbent_shortfalls": 0
+            },
+            "10_to_60_min": {
+              "jobs": 0,
+              "informative": 0,
+              "original_shortfalls": 0,
+              "incumbent_shortfalls": 0
+            },
+            "1_to_5_h": {
+              "jobs": 0,
+              "informative": 0,
+              "original_shortfalls": 0,
+              "incumbent_shortfalls": 0
+            },
+            "over_5_h": {
+              "jobs": 0,
+              "informative": 0,
+              "original_shortfalls": 0,
+              "incumbent_shortfalls": 0
+            }
+          },
+          "local_k": null,
+          "reason": "insufficient_duration_support",
+          "effective_k": null
+        },
+        {
+          "duration_cells": {
+            "le_60s": {
+              "jobs": 3,
+              "informative": 0,
+              "original_shortfalls": 0,
+              "incumbent_shortfalls": 0
+            },
+            "1_to_10_min": {
+              "jobs": 42,
+              "informative": 4,
+              "original_shortfalls": 0,
+              "incumbent_shortfalls": 0
+            },
+            "10_to_60_min": {
+              "jobs": 7,
+              "informative": 1,
+              "original_shortfalls": 0,
+              "incumbent_shortfalls": 0
+            },
+            "1_to_5_h": {
+              "jobs": 0,
+              "informative": 0,
+              "original_shortfalls": 0,
+              "incumbent_shortfalls": 0
+            },
+            "over_5_h": {
+              "jobs": 0,
+              "informative": 0,
+              "original_shortfalls": 0,
+              "incumbent_shortfalls": 0
+            }
+          },
+          "local_k": null,
+          "reason": "insufficient_duration_support",
+          "effective_k": null
+        },
+        {
+          "duration_cells": {
+            "le_60s": {
+              "jobs": 0,
+              "informative": 0,
+              "original_shortfalls": 0,
+              "incumbent_shortfalls": 0
+            },
+            "1_to_10_min": {
+              "jobs": 107,
+              "informative": 14,
+              "original_shortfalls": 0,
+              "incumbent_shortfalls": 0
+            },
+            "10_to_60_min": {
+              "jobs": 8,
+              "informative": 3,
+              "original_shortfalls": 0,
+              "incumbent_shortfalls": 0
+            },
+            "1_to_5_h": {
+              "jobs": 0,
+              "informative": 0,
+              "original_shortfalls": 0,
+              "incumbent_shortfalls": 0
+            },
+            "over_5_h": {
+              "jobs": 0,
+              "informative": 0,
+              "original_shortfalls": 0,
+              "incumbent_shortfalls": 0
+            }
+          },
+          "local_k": null,
+          "reason": "insufficient_duration_support",
+          "effective_k": null
+        }
+      ],
+      "family": "PCSA",
+      "train_end": 1774137600.0,
+      "origin": 1790035200.0,
+      "calibration_jobs": 302,
+      "reference_sha256": "8816ff7f54057f00440fa5506d21fd3a167d94a16fb9bfcf666270b6ea73e946"
+    }
+  }
+}

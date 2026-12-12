@@ -54,7 +54,10 @@ class FrozenPolicies(unittest.TestCase):
             rows.append(record(i, sha=sha, prediction=s['prediction'], allowance=s['allowance'],
                                gate_accepted=s['gate_accepted'], multiplier=s['multiplier'], features=s['features']))
         files = written(rows, [outcome(i) for i in (1, 2, 3)])
-        with patch.object(z, 'FROZEN', freeze):
+        amendment = files / 'amendment.json'
+        amendment.write_text(json.dumps(dict(version=2, upper_edges=z.EDGES, artifacts={
+            digest: dict(family='2DSA', bands=[dict(effective_k=None)] * 3)})))
+        with patch.object(z, 'FROZEN', freeze), patch.object(z, 'AMENDMENT', amendment):
             result = readout(files / 'records.tsv', files / 'outcomes.tsv', files / 'out',
                              artifacts_path=directory, z_levels=True)['z_levels']
         self.assertEqual(result['input_rows'], 3)
@@ -63,3 +66,36 @@ class FrozenPolicies(unittest.TestCase):
         self.assertEqual(cells['all']['jobs'], 2)
         self.assertEqual(cells['z_le_1']['jobs'], 1)
         self.assertEqual(cells['z_gt_3']['arms']['band_multiplier'], cells['z_gt_3']['arms']['reference'])
+
+        self.assertEqual(cells['all']['arms']['qualified_multiplier'], cells['all']['arms']['reference'])
+        self.assertEqual(cells['all']['by_actual_duration']['1_to_10_min']['jobs'], 2)
+
+
+class MultiplierQualification(unittest.TestCase):
+    def test_influence_support_and_monotonicity(self):
+        from . import z_qualification as q
+        y = np.repeat([80., 700., 3700., 19000.], 201)
+        ref = y * 10
+        pred = .6 * y
+        self.assertEqual(q.qualify_band(pred, y, ref, 12)['local_k'], 2)
+        influential = pred.copy()
+        influential[-3:] = .3 * y[-3:]
+        self.assertEqual(q.qualify_band(influential, y, ref, 12)['reason'], 'single_job_changes_k')
+        # Hundreds of accurate long predictions cannot supply missing margin-binding examples.
+        accurate = pred.copy()
+        accurate[-201:] = y[-201:]
+        self.assertEqual(q.qualify_band(accurate, y, ref, 12)['reason'], 'insufficient_duration_support')
+        distances = np.repeat([1., 2., 3.], len(y))
+        entries = q.fit_bands(distances, np.r_[.3*y, pred, pred], np.tile(y, 3),
+                              np.tile(ref, 3), z.EDGES, [2, 2, 2])
+        self.assertEqual([b['effective_k'] for b in entries], [5, 5, 5])
+        sparse = q.fit_bands(distances, np.r_[pred, accurate, pred], np.tile(y, 3),
+                             np.tile(ref, 3), z.EDGES, [2, 2, 2])
+        self.assertEqual([b['effective_k'] for b in sparse], [2, None, None])
+        issued = q.apply_bands(np.array([1., 2., 3., 4.]), np.full(4, 100.), np.full(4, 201.),
+                               z.EDGES, sparse)
+        np.testing.assert_equal(issued, [201., 201., 201., 201.])
+
+    def test_amendment_digest(self):
+        self.assertEqual(hashlib.sha256(z.AMENDMENT.read_bytes()).hexdigest(),
+                         'c80cfb4616970308801a029ec510c67ed793824a99807cfd4d85b34ed9649830')

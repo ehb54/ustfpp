@@ -18,6 +18,8 @@ The report is `report/readout.json`. Records come from `gfac.runtime_prediction`
 
 ## Frozen z-level comparisons, 12 December 2026
 
+**Amended later on 12 December.** The original band multipliers below are a historical diagnostic. No family qualified for a multiplier under the monotonicity, duration-support and single-job stability rules. The reader reports the resulting incumbent fallback and shortfalls by actual duration within each z band. [Amendment, counts and reproduction command](paper/Z_MULTIPLIER_AMENDMENT_2026-12-12.md)
+
 The fit uses historical submissions from 22 March up to 22 September 2026 UTC, completed before the latter cutoff, with a positive formula reference. Each frozen table is keyed by the SHA-256 of the family’s runtime artifact. Each new comparison uses the same prediction, comparison reference and completed jobs as its paired fixed-k comparators. The archive and the stored vector both go through the adapter’s feature-name projection, then the gate’s median imputation and maximum absolute z. Gate-only operands take the stored median in both settings.
 
 * **Cumulative additive buffer.** For z ≤ 3, add the largest absolute runtime error among calibration jobs with distance ≤ this job’s exact z. Ties enter together. The table stores only increases in the running maximum. Fall back to the reference below the first observation and above z = 3.

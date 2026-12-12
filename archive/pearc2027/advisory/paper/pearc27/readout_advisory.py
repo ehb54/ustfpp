@@ -1002,7 +1002,13 @@ def readout(records_path, outcomes_path, out, attempts=None, requests_path=None,
         if z_levels:
             from . import z_levels as policies
             body = policies.FROZEN.read_bytes()
-            block = policies.report(primary, artifacts, json.loads(body))
+            amendment = policies.AMENDMENT.read_bytes()
+            qualified = json.loads(amendment)
+            block = policies.report(primary, artifacts, json.loads(body), qualified)
+            block['amendment_sha256'] = hashlib.sha256(amendment).hexdigest()
+            block['qualified_k_by_family'] = {
+                t['family']: [b['effective_k'] for b in t['bands']] for t in qualified['artifacts'].values()}
+            block['qualified_k_note'] = 'null uses the incumbent reference'
             block['freeze_sha256'] = hashlib.sha256(body).hexdigest()
             report['z_levels'] = block
         report['reproduction'] = pilot.reproduce(raw, artifacts, score_serialised)
