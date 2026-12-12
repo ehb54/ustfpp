@@ -1,0 +1,7 @@
+# Versions the source studies and the reproduction gates ran under (Python 3.9.6). HGB and RF predictions can
+# differ in the last digits under other versions; the gates (reproduce/run_gates.sh) detect that.
+numpy==1.26.4
+pandas==2.2.3
+scipy==1.13.1
+scikit-learn==1.6.1
+threadpoolctl==3.5.0
