@@ -121,7 +121,7 @@ def generate_predictions(model, data, scaler):
         processed_data = data.copy()
 
         # Clean wallTime column - extract numeric value before tab
-        if 'wallTime' in processed_data.columns:
+        if 'wallTime' in processed_data.columns and not pd.api.types.is_numeric_dtype(processed_data['wallTime']):
             processed_data['wallTime'] = processed_data['wallTime'].str.split('\t').str[0].astype(float)
 
         # Identify numeric columns excluding specific features and target
